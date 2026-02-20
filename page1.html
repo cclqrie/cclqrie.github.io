@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>don't reply — setup</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    :root{
+      --text: rgba(255,255,255,.94);
+      --muted: rgba(255,255,255,.72);
+      --border: rgba(255,255,255,.12);
+      --glass: rgba(10,10,10,.38);
+      --glass2: rgba(10,10,10,.26);
+      --field: rgba(255,255,255,.07);
+      --field2: rgba(255,255,255,.10);
+      --red: 255, 35, 35;
+    }
+
+    body.page-setup{
+      margin:0;
+      min-height:100vh;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(var(--red), .10), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(var(--red), .06), transparent 60%),
+        #050505;
+      color: var(--text);
+      overflow-x:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .scanlines{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.10;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03),
+        rgba(255,255,255,0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      mix-blend-mode: overlay;
+      animation: scanDrift 10s linear infinite;
+      z-index:0;
+    }
+    @keyframes scanDrift{ from{transform:translateY(0)} to{transform:translateY(12px)} }
+
+    .grain{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.08;
+      mix-blend-mode: overlay;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      animation: grainMove 1.2s steps(2) infinite;
+      z-index:0;
+    }
+    @keyframes grainMove{
+      0%{transform:translate(0,0)}
+      25%{transform:translate(-2%,1%)}
+      50%{transform:translate(1%,-2%)}
+      75%{transform:translate(2%,2%)}
+      100%{transform:translate(0,0)}
+    }
+
+    main.app{
+      position:relative;
+      z-index:1;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding: 22px 14px;
+    }
+
+    .shell{
+      width:min(980px, 94vw);
+      border-radius:24px;
+      border:1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 40px 110px rgba(0,0,0,.65);
+      overflow:hidden;
+      animation: floaty 6.2s ease-in-out infinite;
+    }
+    @keyframes floaty{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 18px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      gap:10px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--text);
+      font-size:13px;
+      letter-spacing:.35px;
+      text-transform: lowercase;
+    }
+    .brand small{ opacity:.6; font-size:11px; }
+    .dot{
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background: rgb(var(--red));
+      box-shadow: 0 0 14px rgba(var(--red),.65);
+    }
+
+    .topActions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .btn{
+      padding:10px 16px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(0,0,0,.12);
+      color:var(--text);
+      cursor:pointer;
+      font-size:14px;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+      white-space:nowrap;
+      text-transform: lowercase; 
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.26);
+    }
+    .btn.primary{
+      border-color: rgba(var(--red), .55);
+      background: rgba(var(--red), .12);
+    }
+    .btn.ghost{
+      background: rgba(255,255,255,.04);
+    }
+    .btn:disabled{
+      opacity:.5;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .welcome{
+      padding: 18px 18px 0 18px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap:wrap;
+      text-transform: lowercase;
+    }
+    .welcomeTitle{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+      text-transform: lowercase;
+    }
+    .welcomeSub{
+      margin:6px 0 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height:1.4;
+      max-width: 60ch;
+      text-transform: lowercase;
+    }
+
+    .steps{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-top: 2px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      font-size: 12px;
+      color: rgba(255,255,255,.86);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding: 8px 10px;
+      border-radius: 999px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+      text-transform: lowercase;
+    }
+    .pill strong{ font-weight:600; }
+    .pill .miniDot{
+      width:7px;height:7px;border-radius:50%;
+      background: rgba(255,255,255,.18);
+    }
+    .pill.active{
+      border-color: rgba(var(--red), .38);
+      background: rgba(var(--red), .10);
+    }
+    .pill.active .miniDot{
+      background: rgba(var(--red), .9);
+      box-shadow: 0 0 10px rgba(var(--red), .35);
+    }
+
+    .content{
+      padding: 18px;
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px){
+      .content{ grid-template-columns: 1fr; }
+      .welcomeSub{ max-width: none; }
+    }
+
+    .card{
+      border:1px solid rgba(255,255,255,.10);
+      background: var(--glass2);
+      border-radius:18px;
+      padding:16px;
+      text-transform: lowercase;
+    }
+
+    .cardTitle{
+      margin:0 0 10px 0;
+      font-size:14px;
+      letter-spacing:.2px;
+      opacity:.95;
+      text-transform: lowercase;
+    }
+    .cardSub{
+      margin:0 0 14px 0;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+      text-transform: lowercase;
+    }
+
+    .avatarRow{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom: 12px;
+    }
+
+    .avatarBox{
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.16);
+      background:
+        radial-gradient(circle at 30% 30%, rgba(var(--red), .18), transparent 55%),
+        rgba(0,0,0,.25);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      flex: 0 0 auto;
+      position:relative;
+    }
+    .avatarBox img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .avatarHint{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+      text-transform: lowercase;
+    }
+
+    .photoStatus{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      min-height: 18px;
+      text-transform: lowercase;
+    }
+
+    .btnRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+    }
+
+    .formGrid{
+      display:grid;
+      gap:12px;
+    }
+
+    .field{
+      display:grid;
+      gap:6px;
+    }
+    .label{
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:baseline;
+      text-transform: lowercase;
+    }
+    .labelHint{
+      font-size:12px;
+      color: rgba(255,255,255,.55);
+      text-transform: lowercase;
+    }
+
+    input, textarea{
+      width:100%;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: var(--field);
+      color: var(--text);
+      padding: 12px 12px;
+      font-size:14px;
+      outline:none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    input:focus, textarea:focus{
+      background: var(--field2);
+      border-color: rgba(var(--red), .35);
+    }
+    textarea{
+      min-height: 110px;
+      resize: vertical;
+      line-height:1.4;
+    }
+
+    .smallHelp{
+      margin: 6px 0 0 0;
+      font-size: 12px;
+      color: rgba(255,255,255,.62);
+      line-height: 1.35;
+      text-transform: lowercase;
+    }
+
+    .formActions{
+      margin-top: 14px;
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .formActions .btn{
+      min-width: 180px;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.72);
+      border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.92);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 50;
+      text-transform: lowercase;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .modalOverlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.72);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modalOverlay.open{ display:flex; }
+
+    .modal{
+      width: min(720px, 96vw);
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(10,10,10,.72);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 40px 120px rgba(0,0,0,.75);
+      overflow:hidden;
+      animation: modalPop .16s ease-out;
+    }
+    @keyframes modalPop{
+      from{ transform: translateY(8px); opacity:.9; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+
+    .modalHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      gap:10px;
+      text-transform: lowercase;
+    }
+    .modalTitle{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      font-size:13px;
+      letter-spacing:.35px;
+      color: rgba(255,255,255,.92);
+      text-transform: lowercase;
+    }
+    .modalTitle small{
+      opacity:.65;
+      font-size:11px;
+      text-transform: lowercase;
+    }
+
+    .modalBody{
+      padding: 16px;
+      display:grid;
+      place-items:center;
+      gap: 14px;
+    }
+
+    .pfpStage{
+      width: min(420px, 86vw);
+      aspect-ratio: 1 / 1;
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+
+    .pfpFrame{
+      width: min(360px, 78vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.35);
+      position:relative;
+      box-shadow: 0 0 0 10px rgba(255,255,255,.03);
+    }
+
+    video, .snapshot{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    video.mirror{ transform: scaleX(-1); }
+    .snapshot{ display:none; }
+
+    .pfpRim{
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      pointer-events:none;
+      box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,.08),
+        0 0 28px rgba(var(--red), .18);
+    }
+
+    .cameraControls{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+      padding-bottom: 6px;
+    }
+
+    .previewOverlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 120;
+      text-transform: lowercase;
+    }
+    .previewOverlay.open{ display:flex; }
+
+    .previewCard{
+      width: min(520px, 96vw);
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(10,10,10,.72);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 40px 120px rgba(0,0,0,.75);
+      overflow:hidden;
+    }
+
+    .previewHead{
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      text-transform: lowercase;
+    }
+
+    .previewBody{
+      padding: 16px;
+      display:flex;
+      gap: 14px;
+      align-items:flex-start;
+    }
+
+    .previewAvatar{
+      width: 72px;
+      height: 72px;
+      border-radius:50%;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.25);
+      flex: 0 0 auto;
+    }
+    .previewAvatar img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .previewMeta{
+      flex:1;
+      min-width: 0;
+    }
+    .previewName{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+      text-transform: lowercase;
+    }
+    .previewUser{
+      margin:4px 0 10px 0;
+      font-size:13px;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+    .previewBio{
+      margin:0;
+      font-size:13px;
+      color: rgba(255,255,255,.86);
+      line-height:1.45;
+      white-space: pre-wrap;
+      text-transform: none; 
+    }
+  </style>
+</head>
+
+<body class="page-setup">
+  <div class="scanlines"></div>
+  <div class="grain"></div>
+
+  <main class="app">
+    <section class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <span>don't reply</span>
+          <small>setup</small>
+        </div>
+
+        <div class="topActions">
+          <button class="btn ghost" id="backBtn" type="button">back</button>
+        </div>
+      </div>
+
+      <div class="welcome">
+        <div>
+          <h2 class="welcomeTitle">welcome 👋 set up your profile</h2>
+          <p class="welcomeSub">add a photo, name, and username. you can change it anytime.</p>
+        </div>
+
+        <div class="steps" aria-label="setup steps">
+          <div class="pill active"><span class="miniDot"></span><strong>step 1</strong> profile</div>
+          <div class="pill"><span class="miniDot"></span><strong>step 2</strong> inbox</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <h3 class="cardTitle">profile photo</h3>
+          <p class="cardSub">optional.</p>
+
+          <div class="avatarRow">
+            <div class="avatarBox" id="avatarBox" aria-label="profile photo preview">
+              <span style="font-size:11px; opacity:.65;">add a photo</span>
+            </div>
+
+            <div class="avatarHint">
+              selfie or upload.
+              <div class="photoStatus" id="photoStatus">no photo yet.</div>
+            </div>
+          </div>
+
+          <div class="btnRow">
+            <button class="btn primary" id="openCameraBtn" type="button">take a selfie</button>
+            <button class="btn" id="chooseFileBtn" type="button">upload photo</button>
+            <button class="btn" id="removeBtn" type="button" style="display:none;">remove</button>
+            <input id="fileInput" type="file" accept="image/*" style="display:none;" />
+          </div>
+
+          <p class="smallHelp">saved on this device only.</p>
+        </div>
+
+        <div class="card">
+          <h3 class="cardTitle">your profile</h3>
+          <p class="cardSub">quick details.</p>
+
+          <div class="formGrid">
+            <div class="field">
+              <div class="label">
+                <span>display name</span>
+                <span class="labelHint">shown</span>
+              </div>
+              <input
+                id="displayName"
+                type="text"
+                placeholder="e.g. clarie"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+            </div>
+
+            <div class="field">
+              <div class="label">
+                <span>username</span>
+                <span class="labelHint">@handle</span>
+              </div>
+              <input
+                id="username"
+                type="text"
+                placeholder="e.g. clarie123"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+              <p class="smallHelp">letters/numbers/._ only. no spaces.</p>
+            </div>
+
+            <div class="field">
+              <div class="label">
+                <span>bio</span>
+                <span class="labelHint">optional</span>
+              </div>
+              <textarea
+                id="bio"
+                placeholder="one line about you…"
+                autocapitalize="none"
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="formActions">
+            <button class="btn primary" id="saveBtn" type="button">save &amp; continue</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modalOverlay" id="cameraModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="camera">
+      <div class="modalHead">
+        <div class="modalTitle">
+          <span class="dot"></span>
+          <span>camera</span>
+          <small>selfie</small>
+        </div>
+        <button class="btn" id="camCloseBtn" type="button">close</button>
+      </div>
+
+      <div class="modalBody">
+        <div class="pfpStage">
+          <div class="pfpFrame" aria-label="profile photo capture circle">
+            <video id="camVideo" class="mirror" autoplay playsinline></video>
+            <img id="camSnapshot" class="snapshot" alt="captured photo" />
+            <canvas id="camCanvas" style="display:none;"></canvas>
+            <div class="pfpRim"></div>
+          </div>
+        </div>
+
+        <div class="cameraControls">
+          <button class="btn primary" id="takePhotoBtn" type="button">take photo</button>
+          <button class="btn" id="retakeBtn" type="button" disabled>retake</button>
+          <button class="btn primary" id="useAsPfpBtn" type="button" disabled>save as pfp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="previewOverlay" id="previewOverlay" aria-hidden="true">
+    <div class="previewCard" role="dialog" aria-modal="true" aria-label="profile preview">
+      <div class="previewHead">
+        <div class="modalTitle">
+          <span class="dot"></span>
+          <span>profile preview</span>
+          <small>looks good?</small>
+        </div>
+        <button class="btn" id="previewOkBtn" type="button">ok</button>
+      </div>
+
+      <div class="previewBody">
+        <div class="previewAvatar" id="previewAvatar"></div>
+        <div class="previewMeta">
+          <p class="previewName" id="previewName">—</p>
+          <p class="previewUser" id="previewUser">@—</p>
+          <p class="previewBio" id="previewBio"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="page1.js"></script>
+</body>
+</html>

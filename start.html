@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DON'T REPLY</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    :root{
+      --text: rgba(255,255,255,.94);
+      --muted: rgba(255,255,255,.70);
+      --border: rgba(255,255,255,.12);
+      --glass: rgba(0,0,0,.18);
+      --red: 255, 35, 35;
+    }
+
+    body.page-title{
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  background:#000;
+  display:grid;
+  place-items:center;
+
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+               "Liberation Mono", "Courier New", monospace;
+  color: rgba(255,255,255,.94);
+}
+
+    .bg-stage{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      background: url("hacker.png");
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.02);
+      filter: contrast(1.1) saturate(1.05);
+    }
+
+    .redveil{
+      position:fixed;
+      inset:0;
+      z-index:1;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(var(--red), .10), transparent 55%),
+        radial-gradient(circle at 30% 30%, rgba(var(--red), .08), transparent 60%),
+        rgba(0,0,0,.78);
+      mix-blend-mode: normal;
+    }
+
+    .curtain{
+      position:fixed;
+      inset:0;
+      z-index:2;
+      pointer-events:none;
+
+      background: rgba(0,0,0,.78);
+      opacity: 1;
+      animation:
+        suspensePulse 10.5s ease-in-out infinite,
+        microFlicker 2.6s steps(2) infinite;
+    }
+
+    .curtain::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(var(--red), .16), transparent 56%),
+        radial-gradient(circle at 32% 34%, rgba(var(--red), .10), transparent 60%),
+        radial-gradient(circle at 74% 58%, rgba(var(--red), .09), transparent 70%);
+      opacity: .18;
+      mix-blend-mode: screen;
+      filter: blur(0.8px);
+      animation: breatheGlow 6.4s ease-in-out infinite;
+    }
+
+    .curtain::after{
+      content:"";
+      position:absolute;
+      inset:-12%;
+      background: radial-gradient(circle at center,
+        rgba(0,0,0,0) 34%,
+        rgba(0,0,0,.58) 76%,
+        rgba(0,0,0,.88) 100%);
+      opacity:.92;
+    }
+
+    @keyframes breatheGlow{
+      0%,100%{ opacity:.14; transform: scale(1); }
+      50%{ opacity:.24; transform: scale(1.02); }
+    }
+
+    @keyframes suspensePulse{
+      0%,100%{
+        opacity: 1;
+        filter: brightness(0.70) contrast(1.10);
+      }
+
+      18.2%{ opacity: .93; filter: brightness(0.78) contrast(1.12); }
+      20.2%{ opacity: 1;   filter: brightness(0.70) contrast(1.10); }
+
+      46.3%{ opacity: .92; filter: brightness(0.79) contrast(1.12); }
+      48.0%{ opacity: 1;   filter: brightness(0.70) contrast(1.10); }
+
+      73.4%{ opacity: .94; filter: brightness(0.77) contrast(1.11); }
+      75.2%{ opacity: 1;   filter: brightness(0.70) contrast(1.10); }
+    }
+
+    @keyframes microFlicker{
+      0%{ filter: brightness(0.71) contrast(1.11); }
+      50%{ filter: brightness(0.69) contrast(1.10); }
+      100%{ filter: brightness(0.72) contrast(1.12); }
+    }
+
+    .scanlines{
+      position:fixed;
+      inset:0;
+      z-index:3;
+      pointer-events:none;
+      opacity:.14;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03),
+        rgba(255,255,255,0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      mix-blend-mode: overlay;
+      animation: scanDrift 10s linear infinite;
+    }
+    @keyframes scanDrift{ from{transform:translateY(0)} to{transform:translateY(12px)} }
+
+    .grain{
+      position:fixed;
+      inset:0;
+      z-index:4;
+      pointer-events:none;
+      opacity:.10;
+      mix-blend-mode: overlay;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      animation: grainMove 1.1s steps(2) infinite;
+    }
+    @keyframes grainMove{
+      0%{transform:translate(0,0)}
+      25%{transform:translate(-2%,1%)}
+      50%{transform:translate(1%,-2%)}
+      75%{transform:translate(2%,2%)}
+      100%{transform:translate(0,0)}
+    }
+
+    main.app{
+      width:100%;
+      height:100vh;
+      display:grid;
+      place-items:center;
+      position:relative;
+      z-index:10;
+    }
+
+    section.shell{
+      width:min(940px, 92vw);
+      min-height:min(620px, 86vh); 
+      border-radius:24px;
+      border:1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 40px 110px rgba(0,0,0,.70);
+      overflow:hidden;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+    }
+
+    section.shell::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity:.45;
+      background: radial-gradient(circle at 30% 30%, rgba(var(--red),.10), transparent 52%);
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:16px 20px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      text-align:center;
+      position:relative;
+      z-index:1;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      width:100%;
+      color:var(--text);
+      font-size:13px;
+      letter-spacing:.4px;
+    }
+    .brand small{ opacity:.6; font-size:11px; }
+    .dot{
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      background: rgb(var(--red));
+      box-shadow: 0 0 14px rgba(var(--red),.85);
+    }
+
+    .titleMain{
+      flex:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:52px 28px 46px;
+      text-align:center;
+      position:relative;
+      z-index:1;
+    }
+    .titleStack{
+      width:min(640px, 100%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      text-align:center;
+    }
+
+    .glitch{
+      font-size:64px;
+      font-weight:900;
+      letter-spacing:4px;
+      margin:0;
+      line-height:1;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.95);
+      position:relative;
+      text-shadow:
+        0 0 10px rgba(var(--red), .26),
+        0 0 22px rgba(var(--red), .14);
+      animation: glitchJitter 2.1s infinite;
+    }
+    @keyframes glitchJitter{
+      0%, 84%, 100% { transform: translate(0,0); }
+      85%{ transform: translate(1px,-1px); }
+      86%{ transform: translate(-3px,1px); }
+      87%{ transform: translate(3px,0px); }
+      88%{ transform: translate(-2px,-1px); }
+      89%{ transform: translate(0,0); }
+    }
+    .glitch::before,
+    .glitch::after{
+      content: attr(data-text);
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity:.88;
+    }
+    .glitch::before{
+      clip-path: inset(0 0 60% 0);
+      transform: translateX(-2px);
+      animation: sliceA 1.55s infinite steps(2,end);
+      text-shadow: 0 0 20px rgba(var(--red), .30);
+    }
+    .glitch::after{
+      clip-path: inset(55% 0 0 0);
+      transform: translateX(2px);
+      animation: sliceB 1.95s infinite steps(2,end);
+      text-shadow: 0 0 14px rgba(var(--red), .20);
+    }
+    @keyframes sliceA{
+      0%{ transform: translate(-2px,0); }
+      35%{ transform: translate(-6px,-1px); }
+      70%{ transform: translate(4px,0); }
+      100%{ transform: translate(-2px,0); }
+    }
+    @keyframes sliceB{
+      0%{ transform: translate(2px,0); }
+      45%{ transform: translate(6px,1px); }
+      80%{ transform: translate(-4px,0); }
+      100%{ transform: translate(2px,0); }
+    }
+
+    .titleSub{
+      margin:0;
+      color:var(--muted);
+      line-height:1.55;
+      font-size:15px;
+      width:100%;
+      text-align:center;
+    }
+
+    .titleBtns{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin-top:10px;
+      width:100%;
+    }
+
+    .btn{
+      padding:10px 18px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(0,0,0,.10);
+      color:var(--text);
+      cursor:pointer;
+      font-size:14px;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+      min-width: 130px;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.26);
+    }
+    .btn.primary{
+      border-color: rgba(var(--red), .55);
+      background: rgba(var(--red), .12);
+    }
+
+    .titleNote{
+      margin-top:8px;
+      font-size:11px;
+      opacity:.55;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    @media (max-width:520px){
+      .glitch{ font-size:48px; }
+      .titleMain{ padding:38px 18px 34px; }
+      .titleBtns{ flex-direction:column; }
+      .btn{ width: fit-content; }
+    }
+  </style>
+</head>
+
+<body class="page-title">
+  <div class="bg-stage"></div>
+  <div class="redveil"></div>
+  <div class="curtain"></div>
+  <div class="scanlines"></div>
+  <div class="grain"></div>
+
+  <main class="app">
+    <section class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <span>DON'T REPLY</span>
+          <small>interactive story</small>
+        </div>
+      </div>
+
+      <div class="titleMain">
+        <div class="titleStack">
+          <h1 class="glitch" data-text="DON'T REPLY">DON'T REPLY</h1>
+
+          <p class="titleSub">
+            a message request.<br/>
+            a few small choices.<br/>
+            watch what changes.
+          </p>
+
+          <div class="titleBtns">
+            <button class="btn primary" id="startBtn" type="button">start</button>
+            <button class="btn" id="resetBtn" type="button">reset</button>
+          </div>
+
+          <div class="titleNote">headphones recommended.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    startBtn.addEventListener("click", () => {
+      window.location.href = "page1.html";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      try { localStorage.clear(); } catch(e) {}
+      window.location.reload();
+    });
+  </script>
+</body>
+</html>

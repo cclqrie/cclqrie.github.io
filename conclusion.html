@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>don't reply — conclusion</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    :root{
+      --text: rgba(255,255,255,.94);
+      --muted: rgba(255,255,255,.72);
+      --border: rgba(255,255,255,.12);
+      --glass: rgba(10,10,10,.45);
+      --glass2: rgba(10,10,10,.28);
+      --field: rgba(255,255,255,.06);
+      --red: 255, 35, 35;
+      --good: 120, 255, 160;
+      --warn: 255, 210, 90;
+    }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(var(--red), .12), transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(var(--red), .06), transparent 60%),
+        #050505;
+      overflow:hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+    }
+
+    .scanlines{
+      position:fixed; inset:0; pointer-events:none;
+      opacity:.10;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03),
+        rgba(255,255,255,0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      mix-blend-mode: overlay;
+      animation: scanDrift 10s linear infinite;
+      z-index:0;
+    }
+    @keyframes scanDrift{ from{transform:translateY(0)} to{transform:translateY(12px)} }
+
+    .grain{
+      position:fixed; inset:0; pointer-events:none;
+      opacity:.08; mix-blend-mode: overlay;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      animation: grainMove 1.2s steps(2) infinite;
+      z-index:0;
+    }
+    @keyframes grainMove{
+      0%{transform:translate(0,0)}
+      25%{transform:translate(-2%,1%)}
+      50%{transform:translate(1%,-2%)}
+      75%{transform:translate(2%,2%)}
+      100%{transform:translate(0,0)}
+    }
+
+    main{
+      position:relative; z-index:1;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding: 18px 14px;
+    }
+
+    .shell{
+      width: min(980px, 94vw);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 40px 110px rgba(0,0,0,.65);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .shell::after{
+      content:"";
+      position:absolute; inset:0;
+      pointer-events:none;
+      background: radial-gradient(circle at 50% 40%, transparent 35%, rgba(0,0,0,.55));
+      opacity:.9;
+    }
+
+    .topbar{
+      position:relative;
+      z-index:1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 18px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      gap:10px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-size:13px; letter-spacing:.35px;
+      text-transform: lowercase;
+    }
+    .dot{
+      width:9px; height:9px; border-radius:50%;
+      background: rgb(var(--red));
+      box-shadow: 0 0 14px rgba(var(--red),.65);
+    }
+    .topActions{ display:flex; gap:10px; align-items:center; }
+
+    .btn{
+      padding:10px 16px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(0,0,0,.12);
+      color:var(--text);
+      cursor:pointer;
+      font-size:13px;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+      white-space:nowrap;
+      text-transform: lowercase;
+      font-family: inherit;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.26);
+    }
+    .btn.primary{
+      border-color: rgba(var(--red), .55);
+      background: rgba(var(--red), .12);
+    }
+    .btn.ghost{ background: rgba(255,255,255,.04); }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+    .content{
+      position:relative;
+      z-index:1;
+      padding: 18px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      min-height: 520px;
+    }
+    @media (max-width: 880px){
+      .content{ grid-template-columns: 1fr; min-height: unset; }
+    }
+
+    .card{
+      border:1px solid rgba(255,255,255,.10);
+      background: var(--glass2);
+      border-radius:18px;
+      padding:16px;
+      text-transform: lowercase;
+    }
+
+    .avatarRow{ display:flex; align-items:center; gap:12px; }
+    .avatar{
+      width:56px; height:56px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+      overflow:hidden;
+      flex: 0 0 auto;
+    }
+    .avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .who{ min-width:0; }
+    .who .name{
+      margin:0;
+      font-weight:900;
+      font-size:14px;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .who .sub{
+      margin:4px 0 0 0;
+      font-size:12px;
+      color: var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      text-transform:none;
+    }
+
+    .scoreBlock{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .scoreTop{
+      display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+      margin-bottom: 10px;
+    }
+    .scoreTop .label{ font-size:12px; color: var(--muted); }
+    .scoreTop .pct{
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing:.02em;
+    }
+    .bar{
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(var(--good),.95), rgba(var(--warn),.85), rgba(var(--red),.85));
+      filter: saturate(0.95);
+      transition: width 1.1s cubic-bezier(.2,.8,.2,1);
+    }
+    .grade{
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,.80);
+      text-transform:none;
+      line-height:1.35;
+    }
+
+    .miniList{
+      margin: 14px 0 0 0;
+      padding: 0;
+      list-style: none;
+      display:grid;
+      gap:10px;
+      text-transform:none;
+    }
+    .miniList li{
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height:1.35;
+    }
+    .miniList b{ color: rgba(255,255,255,.92); }
+
+    .stage{
+      position:relative;
+      min-height: 520px;
+    }
+    .panel{
+      position:absolute;
+      inset:0;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      border-radius: 18px;
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+      opacity:0;
+      transform: translateY(6px);
+      pointer-events:none;
+      transition: opacity .28s ease, transform .28s ease;
+    }
+    .panel.active{
+      opacity:1;
+      transform: translateY(0);
+      pointer-events:auto;
+    }
+
+    .kicker{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900;
+      font-size:12.5px;
+      letter-spacing:.02em;
+      text-transform: lowercase;
+      opacity:.95;
+    }
+    .kdot{
+      width:9px;height:9px;border-radius:50%;
+      background: rgba(var(--red),1);
+      box-shadow: 0 0 16px rgba(var(--red),.55);
+    }
+
+    .title{
+      margin:0;
+      font-size: 22px;
+      letter-spacing:.02em;
+      font-weight: 900;
+      text-transform: lowercase;
+    }
+    .body{
+      margin:0;
+      font-size: 13px;
+      color: rgba(255,255,255,.86);
+      line-height: 1.55;
+      text-transform:none;
+      max-width: 68ch;
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 880px){ .grid2{ grid-template-columns: 1fr; } }
+
+    .tile{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      padding: 12px 12px;
+      text-transform:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .tile h4{
+      margin:0 0 6px 0;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing:.01em;
+      text-transform: lowercase;
+    }
+    .tile p{
+      margin:0;
+      font-size: 12px;
+      opacity:.84;
+      line-height:1.45;
+    }
+    .tile::after{
+      content:"";
+      position:absolute; inset:-20%;
+      background: radial-gradient(circle at 20% 20%, rgba(var(--red),.18), transparent 55%);
+      opacity:.35;
+      transform: rotate(12deg);
+      pointer-events:none;
+    }
+
+    .panelActions{
+      margin-top:auto;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .panelActions .btn{
+      min-width: 160px;
+    }
+
+    .glitch{
+      position:relative;
+      display:inline-block;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      font-size: 34px;
+      font-weight: 900;
+      margin:0;
+    }
+    .glitch::before, .glitch::after{
+      content: attr(data-text);
+      position:absolute; left:0; top:0;
+      opacity:.12;
+      pointer-events:none;
+    }
+    .glitch::before{ transform: translate(1px, 0); }
+    .glitch::after{ transform: translate(-1px, 0); }
+    .flicker{
+      animation: flicker 2.4s infinite;
+    }
+    @keyframes flicker{
+      0%,100%{ opacity:1; }
+      96%{ opacity:1; }
+      97%{ opacity:.72; }
+      98%{ opacity:1; }
+      99%{ opacity:.84; }
+    }
+
+    .hint{
+      font-size:12px;
+      color: rgba(255,255,255,.62);
+      text-transform:none;
+      line-height:1.35;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      font-size: 12px;
+      cursor:pointer;
+      user-select:none;
+      text-transform: lowercase;
+    }
+    .pill i{
+      width:7px;height:7px;border-radius:50%;
+      background: rgba(255,255,255,.35);
+    }
+    .pill.on i{
+      background: rgba(var(--good), .95);
+      box-shadow: 0 0 10px rgba(var(--good), .25);
+    }
+
+    .stepper{
+      display:flex; gap:8px; align-items:center;
+    }
+    .stepDot{
+      width:8px;height:8px;border-radius:50%;
+      background: rgba(255,255,255,.18);
+    }
+    .stepDot.active{
+      background: rgba(var(--red), .95);
+      box-shadow: 0 0 12px rgba(var(--red), .35);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scanlines"></div>
+  <div class="grain"></div>
+
+  <main>
+    <section class="shell" aria-label="conclusion">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <span>don't reply</span>
+          <small>conclusion</small>
+        </div>
+
+        <div class="topActions">
+          <div class="stepper" aria-label="steps">
+            <span class="stepDot" data-stepdot="0"></span>
+            <span class="stepDot" data-stepdot="1"></span>
+            <span class="stepDot" data-stepdot="2"></span>
+            <span class="stepDot" data-stepdot="3"></span>
+          </div>
+
+          <div class="pill on" id="soundToggle" role="button" tabindex="0" aria-label="toggle sound">
+            <i></i><span>sound: on</span>
+          </div>
+
+          <button class="btn ghost" id="replayBtn" type="button">replay</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <aside class="card" aria-label="summary">
+          <div class="avatarRow">
+            <div class="avatar" id="avatar"></div>
+            <div class="who">
+              <p class="name" id="whoName">you</p>
+              <p class="sub" id="whoUser">@—</p>
+            </div>
+          </div>
+
+          <div class="scoreBlock" aria-label="safety score">
+            <div class="scoreTop">
+              <div class="label">safety score</div>
+              <div class="pct"><span id="scoreNum">0</span>%</div>
+            </div>
+            <div class="bar"><i id="scoreBar"></i></div>
+            <div class="grade" id="gradeText">calculating…</div>
+          </div>
+
+          <ul class="miniList" aria-label="quick recap">
+            <li><b>best habit:</b> keep replies broad. no routine, no location.</li>
+            <li><b>red flag:</b> “prove you’re real” → selfie / number / money.</li>
+            <li><b>power move:</b> screenshot + block + report + tell someone.</li>
+          </ul>
+
+          <p class="hint" style="margin-top:14px;">
+            nothing is uploaded. this is a local simulation on your device.
+          </p>
+        </aside>
+
+        <section class="stage" aria-label="ending sequence">
+          <div class="panel active" data-panel="0">
+            <div class="kicker"><span class="kdot"></span><span>sequence</span></div>
+            <h1 class="glitch flicker" data-text="GAME OVER">GAME OVER</h1>
+            <p class="body" id="openingLine">
+              you made it to the end. now do the real-life part — calmly.
+            </p>
+
+            <div class="grid2">
+              <div class="tile">
+                <h4>first 10 seconds</h4>
+                <p>stop replying. don’t negotiate. don’t “explain”.</p>
+              </div>
+              <div class="tile">
+                <h4>next 2 minutes</h4>
+                <p>screenshot everything. include the username + messages.</p>
+              </div>
+            </div>
+
+            <div class="panelActions">
+              <button class="btn" id="back0" type="button" disabled>back</button>
+              <button class="btn primary" id="next0" type="button">continue</button>
+            </div>
+          </div>
+
+          <div class="panel" data-panel="1">
+            <div class="kicker"><span class="kdot"></span><span>what to do</span></div>
+            <h2 class="title">your next steps</h2>
+            <p class="body">quick checklist. no drama — just action.</p>
+
+            <div class="grid2">
+              <div class="tile">
+                <h4>1) save evidence</h4>
+                <p>screenshot chat + profile + any threats. keep it in a folder.</p>
+              </div>
+              <div class="tile">
+                <h4>2) block + report</h4>
+                <p>report impersonation / harassment. block the account after.</p>
+              </div>
+              <div class="tile">
+                <h4>3) tell someone</h4>
+                <p>friend, parent, teacher — get help to take the pressure off you.</p>
+              </div>
+              <div class="tile">
+                <h4>4) warn friends</h4>
+                <p>tell them not to engage. ask them to report the fake account too.</p>
+              </div>
+            </div>
+
+            <div class="panelActions">
+              <button class="btn" id="back1" type="button">back</button>
+              <button class="btn primary" id="next1" type="button">continue</button>
+            </div>
+          </div>
+
+          <div class="panel" data-panel="2">
+            <div class="kicker"><span class="kdot"></span><span>spot the pattern</span></div>
+            <h2 class="title">the trick they use</h2>
+            <p class="body">they don’t “hack” first — they make you hand over details.</p>
+
+            <div class="grid2">
+              <div class="tile">
+                <h4>step 1: small talk</h4>
+                <p>compliments + “just curious” questions.</p>
+              </div>
+              <div class="tile">
+                <h4>step 2: identity pieces</h4>
+                <p>age/year + school + area + name → easy to find.</p>
+              </div>
+              <div class="tile">
+                <h4>step 3: proof demand</h4>
+                <p>like/follow → selfie/number → pressure.</p>
+              </div>
+              <div class="tile">
+                <h4>step 4: coercion</h4>
+                <p>threats + “paynow” + fake account to scare you.</p>
+              </div>
+            </div>
+
+            <div class="panelActions">
+              <button class="btn" id="back2" type="button">back</button>
+              <button class="btn primary" id="next2" type="button">continue</button>
+            </div>
+          </div>
+
+          <div class="panel" data-panel="3">
+            <div class="kicker"><span class="kdot"></span><span>wrap</span></div>
+            <h2 class="title">save this line</h2>
+            <p class="body" id="saveLine">
+              “i’m not paying. i’m saving evidence and reporting this.”
+            </p>
+
+            <div class="tile" style="padding:14px;">
+              <h4>if you want to practise again</h4>
+              <p>replay and try staying broad + refusing earlier.</p>
+            </div>
+
+            <div class="panelActions">
+              <button class="btn" id="back3" type="button">back</button>
+              <button class="btn primary" id="restartBtn" type="button">restart simulation</button>
+            </div>
+
+            <p class="hint">
+            </p>
+          </div>
+
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="conclusion.js"></script>
+</body>
+</html>

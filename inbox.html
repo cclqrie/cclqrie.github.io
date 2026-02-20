@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>don't reply — inbox</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root{
+      --glass: rgba(12,14,16,.62);
+      --line: rgba(255,255,255,.08);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+      --accent: #ff3b3b;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: transparent;
+    }
+    .inboxWrap{
+      width: min(980px, 92vw);
+      margin: 10vh auto 0;
+      border-radius: 26px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0,0,0,.55);
+      overflow: hidden;
+      position: relative;
+    }
+    .topbar{
+      display:flex;align-items:center;gap:10px;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      background: linear-gradient(to bottom, rgba(255,255,255,.04), rgba(255,255,255,0));
+    }
+    .topbar .dot{
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(255,59,59,.6);
+    }
+    .topbar .title{font-weight: 700;letter-spacing: .06em;font-size: 13px;}
+    .topbar .right{margin-left:auto;font-size: 12px;color: var(--muted);letter-spacing:.06em;}
+
+    .content{ padding: 22px 22px 26px; }
+    h1{ margin: 0 0 8px; font-size: clamp(28px, 4vw, 44px); }
+    .sub{ margin:0 0 14px; color:var(--muted); max-width:60ch; line-height:1.5; }
+
+    .badge{
+      display:inline-flex;align-items:center;gap:10px;
+      padding: 10px 12px;border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .check{
+      width: 18px; height: 18px;border-radius: 50%;
+      background: rgba(0,255,180,.08);
+      border: 1px solid rgba(0,255,180,.25);
+      display:grid; place-items:center;
+    }
+
+    .list{ margin-top: 10px; display:flex; flex-direction: column; gap: 12px; }
+    .row{
+      display:flex;align-items:center;gap: 14px;
+      padding: 14px;border-radius: 18px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      cursor:pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .row:hover{ transform: translateY(-1px); background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.11); }
+    .pfp{
+      width: 44px; height: 44px; border-radius: 50%;
+      display:grid; place-items:center;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      color: rgba(255,255,255,.70);
+      font-weight:700;
+      overflow:hidden;
+      flex: 0 0 auto;
+    }
+    .pfp img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .info{ min-width:0; flex:1; }
+    .nameLine{ display:flex; align-items:baseline; gap:10px; min-width:0; }
+    .name{ font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pill{
+      font-size: 11px;
+      padding: 4px 8px;border-radius: 999px;
+      border: 1px solid rgba(255,59,59,.35);
+      color: rgba(255,180,180,.95);
+      background: rgba(255,59,59,.08);
+      letter-spacing:.04em;
+    }
+    .preview{
+      margin-top:5px;color: rgba(255,255,255,.68);
+      font-size: 12px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;
+    }
+    .meta{ text-align:right;color: rgba(255,255,255,.45);font-size: 11px;min-width: 70px; }
+
+    .notif{
+      position: fixed;z-index: 9999;max-width: 320px;
+      padding: 12px 14px;border-radius: 14px;
+      background: rgba(12,14,16,.82);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.60);
+      display:flex;gap: 10px;align-items:flex-start;
+      opacity: 0;transform: translateY(-8px);
+      transition: opacity .28s ease, transform .28s ease;
+      pointer-events: none;
+    }
+    .notif.show{ opacity:1; transform: translateY(0); }
+    .notif .ndot{
+      width:8px;height:8px;border-radius:50%;
+      background: var(--accent);
+      margin-top:6px;
+      box-shadow:0 0 16px rgba(255,59,59,.55);
+    }
+    .notif .ntitle{ font-weight:800; font-size:13px; margin-bottom:2px; }
+    .notif .ntext{ color: rgba(255,255,255,.80); font-size:12px; line-height:1.35; }
+    .notif::after{
+      content:"";
+      position:absolute;width: 12px; height: 12px;
+      background: rgba(12,14,16,.82);
+      border-right: 1px solid rgba(255,255,255,.10);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      transform: rotate(45deg);
+      left: 28px; top: -6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="inboxWrap">
+    <div class="topbar">
+      <span class="dot"></span>
+      <span class="title">don't reply</span>
+      <span class="right">inbox</span>
+    </div>
+
+    <div class="content">
+      <h1 id="greet">hey</h1>
+      <p class="sub">you're all set. this is where requests and notifications show up.</p>
+
+      <div class="badge">
+        <span class="check">✓</span>
+        <span>account setup saved</span>
+      </div>
+
+      <div class="list">
+        <div class="row" id="reqRow" role="button" tabindex="0" aria-label="open message request">
+          <div class="pfp"><span>m</span></div>
+          <div class="info">
+            <div class="nameLine">
+              <div class="name">matthew_park</div>
+              <span class="pill">new</span>
+            </div>
+            <div class="preview">message request · “hi — sorry to dm out of nowhere…”</div>
+          </div>
+          <div class="meta"><div>just now</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notif" id="notif" aria-hidden="true">
+    <div class="ndot"></div>
+    <div>
+      <div class="ntitle">new message request</div>
+      <div class="ntext">tap to open. you can ignore it anytime.</div>
+    </div>
+  </div>
+
+<script>
+  const LS_PROFILE = "dr_profile";
+  const LS_RUN = "dr_run";
+
+  try {
+    const profile = JSON.parse(localStorage.getItem(LS_PROFILE) || "{}");
+    const greet = document.getElementById("greet");
+    if (profile.displayName) greet.textContent = "hey " + String(profile.displayName).toLowerCase();
+  } catch {}
+
+  const row = document.getElementById("reqRow");
+  const notif = document.getElementById("notif");
+
+  function positionNotifNearRow() {
+    const r = row.getBoundingClientRect();
+    const pad = 14;
+    let x = Math.min(window.innerWidth - 340, r.right - 320);
+    x = Math.max(pad, x);
+    let y = r.top - 10;
+    if (y < pad) y = r.bottom + 12;
+    notif.style.left = x + "px";
+    notif.style.top = y + "px";
+  }
+  function showNotif() {
+    positionNotifNearRow();
+    notif.classList.add("show");
+    notif.setAttribute("aria-hidden", "false");
+  }
+  setTimeout(showNotif, 900);
+  window.addEventListener("resize", () => {
+    if (notif.classList.contains("show")) positionNotifNearRow();
+  });
+
+  function openChat() {
+  try { localStorage.setItem("dr_force_reset", "1"); } catch(e) {}
+  window.location.href = "app.html#page2";
+}
+
+  row.addEventListener("click", openChat);
+  row.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") openChat();
+  });
+</script>
+</body>
+</html>
